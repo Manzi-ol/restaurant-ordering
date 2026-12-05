@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.id }} | Order Up{% endblock %}
+{% block content %}
+<h1>Order #{{ order.id }}</h1>
+<p class="muted">{{ order.customer }} - table {{ order.table }} - placed {{ order.created_at|date:"H:i" }}</p>
+<p>Status: <span class="badge">{{ order.get_status_display }}</span></p>
+<div class="card">
+  <table>
+    <tr><th>Item</th><th>Qty</th><th>Unit</th><th>Line</th></tr>
+    {% for line in order.items.all %}
+    <tr><td>{{ line.item.name }}</td><td>{{ line.quantity }}</td><td>${{ line.unit_price }}</td><td>${{ line.line_total }}</td></tr>
+    {% endfor %}
+  </table>
+  <p style="text-align:right;font-weight:700">Total: ${{ order.total }}</p>
+</div>
+<p><a class="btn ghost" href="/board">Kitchen board</a> <a class="btn ghost" href="/">Order more</a></p>
+{% endblock %}

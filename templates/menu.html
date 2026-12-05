@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Menu | Order Up{% endblock %}
+{% block content %}
+<div class="row" style="justify-content:space-between;align-items:center">
+  <div><h1>Today's menu</h1><p class="muted">Pick your dishes, we fire them to the kitchen.</p></div>
+  <a class="btn" href="/cart">Cart ({{ count }})</a>
+</div>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+{% for category in categories %}
+  <h2>{{ category.name }}</h2>
+  <div class="grid">
+  {% for item in category.items.all %}
+    <div class="card">
+      <strong>{{ item.name }}</strong>
+      <p class="muted" style="margin:4px 0 12px">{{ item.description }}</p>
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <span>${{ item.price }}</span>
+        {% if item.available %}
+        <form method="post" action="/cart/add/{{ item.id }}" class="row" style="gap:6px">
+          {% csrf_token %}
+          <input type="number" name="qty" value="1" min="1" max="20" style="width:66px">
+          <button class="ghost">Add</button>
+        </form>
+        {% else %}<span class="badge">Sold out</span>{% endif %}
+      </div>
+    </div>
+  {% endfor %}
+  </div>
+{% endfor %}
+{% endblock %}

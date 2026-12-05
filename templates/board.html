@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Kitchen board | Order Up{% endblock %}
+{% block content %}
+<h1>Kitchen board</h1>
+<p class="muted">Advance each ticket as it moves through service.</p>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+  {% for label, code, orders in columns %}
+  <section>
+    <h2>{{ label }} ({{ orders|length }})</h2>
+    {% for order in orders %}
+    <div class="card">
+      <strong>#{{ order.id }} - {{ order.customer }}</strong>
+      <p class="muted" style="margin:2px 0 6px">Table {{ order.table }}</p>
+      <ul style="margin:0 0 10px;padding-left:18px">
+        {% for line in order.items.all %}<li>{{ line.quantity }}x {{ line.item.name }}</li>{% endfor %}
+      </ul>
+      <form method="post" action="/board/{{ order.id }}/advance">
+        {% csrf_token %}
+        <button>Mark {{ order.next_status }}</button>
+      </form>
+    </div>
+    {% empty %}
+    <p class="muted">Nothing here.</p>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

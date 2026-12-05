@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Cart | Order Up{% endblock %}
+{% block content %}
+<h1>Your cart</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+{% if lines %}
+<table>
+  <tr><th>Item</th><th>Price</th><th>Quantity</th><th>Total</th></tr>
+  {% for line in lines %}
+  <tr>
+    <td>{{ line.item.name }}</td>
+    <td>${{ line.item.price }}</td>
+    <td>
+      <form method="post" action="/cart/update/{{ line.item.id }}" class="row" style="gap:4px;align-items:center">
+        {% csrf_token %}
+        <button class="ghost" name="action" value="dec">-</button>
+        <span style="padding:0 6px">{{ line.qty }}</span>
+        <button class="ghost" name="action" value="inc">+</button>
+        <button class="ghost" name="action" value="remove">Remove</button>
+      </form>
+    </td>
+    <td>${{ line.line }}</td>
+  </tr>
+  {% endfor %}
+</table>
+<p style="text-align:right;font-weight:700">Total: ${{ total }}</p>
+<div class="card">
+  <h2 style="margin-top:0">Place the order</h2>
+  <form method="post" action="/cart/checkout">
+    {% csrf_token %}
+    <div class="row">
+      <div><label>Name</label><input name="customer" required maxlength="80" placeholder="Ada Lovelace"></div>
+      <div><label>Table (1-50)</label><input name="table" type="number" min="1" max="50" required value="1"></div>
+    </div>
+    <p><button>Send to kitchen</button></p>
+  </form>
+</div>
+{% else %}
+<p class="muted">Your cart is empty. <a href="/">Back to the menu</a>.</p>
+{% endif %}
+{% endblock %}
